@@ -1,17 +1,3 @@
-from apscheduler.schedulers.background import BackgroundScheduler
-# from .models import ConfigSettings
-# from .views import print_test
-
-# def start():
-#     config = ConfigSettings.objects.all().first()
-    
-    
-#     scheduler = BackgroundScheduler()
-#     scheduler.add_job(print_test, 'interval', minutes=1)
-#     scheduler.start()
-
-
-
 import os
 from apscheduler.schedulers.background import BackgroundScheduler
 from .models import ConfigSettings

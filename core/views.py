@@ -10,12 +10,32 @@ from .utils import get_category, uploadMediaFile
 from datetime import datetime, timedelta
 import pytz
 from .models import ScrappingNews
+import re
+from django.views import View
+
+from .NewsScrappingUtils.scrapping_utils import scrapping_home_page, create_post
 
 bd_tz = pytz.timezone('Asia/Dhaka')
 
 def home(request):
-    return HttpResponse("News Scrapping & Automatino...")
+    return render(request, 'news/home.html')
 
+
+# =======================Start Scrapping & Post News With Request======================
+def new_news_scrapping(request):
+    count = 0
+    news_list = scrapping_home_page()
+    posted_list = []
+    if news_list:
+        for news_url in news_list:
+            count += 1
+            created_post = create_post(news_url, count)
+            posted_list.append(create_post)
+    response = f"{count} Post created successfully!"
+    return render(request, 'news/home.html', {'scrapping_response': response, 'posted_list': posted_list})
+    
+
+# =======================End Scrapping & Post News With Request======================
 
 
 
@@ -24,7 +44,7 @@ def main():
         news_view_request = requests.get(url=news_url, headers={"User-Agent": "Mozilla/5.0"})
         news_view = BeautifulSoup(news_view_request.content, "html.parser")
         news_time = news_view.find("time").get_text(strip=True)
-        time_cleanning = news_time.replace("st", "").replace("nd", "").replace("rd", "").replace("th", "")
+        time_cleanning = re.sub(r'(\d+)(st|nd|rd|th)', r'\1', news_time)
         news_time_formating = bd_tz.localize(datetime.strptime(time_cleanning, "%d %B, %Y %I:%M %p"))
         current_time = datetime.now(bd_tz)
         
@@ -111,5 +131,11 @@ def main():
             print("Failed to create post")
             print("Status Code:", response.status_code)
             print("Response:", response.text)
+
+
+
+
+
+
 
 
